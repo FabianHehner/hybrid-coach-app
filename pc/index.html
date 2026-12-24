@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hybrid Coach Dashboard</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png">
+<meta name="claude:search" content="Persönliches Trainings-Dashboard für den PC in Silber und Blau. Oben ein gerenderter Mensch im Anatomieschnitt, dessen Muskeln, Nerven und Herz die Trainingsdaten zeigen, daneben Leistungsprofil und Vergleich mit anderen Radfahrern. Dazu Trainingsverteilung (80/20), Trainingsblock, nächste und letzte Einheiten, der Weg bis Rund um Köln, Kraft, Erholung und Belastung.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Rajdhani:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../season.css">
+</head>
+<body>
+<nav class="bar glass" aria-label="Bereiche">
+  <div class="tabs"><b>Hybrid Coach</b>
+  <span class="views"><a href="#top" data-view="data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Daten</a><a href="#plan" data-view="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>Plan bis Köln</a><a href="#gym" data-view="gym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>Kraft</a></span></div>
+  <span class="anchors" role="group" aria-label="Abschnitte in Daten"><a href="#verteilung">Verteilung</a><a href="#einheiten">Einheiten</a><a href="#weg">Blöcke</a><a href="#leistung">Leistung</a><a href="#kraft">Kraft</a><a href="#verlauf">Erholung</a></span>
+</nav>
+<main class="data">
+  <h1 class="sr">Hybrid Coach Dashboard</h1>
+  <div class="brief glass" id="brief" aria-live="polite"><p>Lade die Trainingsdaten …</p></div>
+  <header class="hero" id="top">
+    <div class="now"><div class="slots" id="slots"></div><div class="checkin glass" id="checkin" hidden></div></div>
+    <div class="stage">
+      <div class="sun" aria-hidden="true"></div>
+      <div class="scene" id="cyber" role="img" aria-label="Anatomieschnitt: links Skelett, Nerven und Gefäße, rechts die Muskeln, eingefärbt nach Zahl der Sätze"></div>
+      <div class="calls" id="calls" aria-hidden="true"></div>
+      <div class="pick">
+        <div><div class="seg glass" role="group" aria-label="Was die Muskeln zeigen"><button data-mus="d7" aria-pressed="true">7 Tage</button><button data-mus="w4" aria-pressed="false">Ø 4 Wochen</button><button data-mus="next" aria-pressed="false">Nächstes Gym</button></div>
+        <button class="turn glass" id="turn">Rückseite</button></div>
+        <p id="mus-note" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="side">
+      <figure class="glass card"><figcaption><b>Leistungsprofil</b><span id="s-profile"></span></figcaption><div id="c-profile" class="chart"></div></figure>
+      <figure class="glass card norm"><figcaption><b id="t-norm">Unter Radfahrern</b><span id="s-norm"></span></figcaption><div id="c-norm" class="chart"></div><ul class="ranks" id="ranks"></ul></figure>
+    </div>
+    <svg id="wires" aria-hidden="true"></svg>
+  </header>
+
+  <section id="verteilung"><div class="head-row"><h2>Trainingsverteilung</h2><div class="slicer" id="dist-pick"></div></div>
+    <div class="spread">
+      <div class="glass card"><p class="small">Nach Zeit auf dem Rad</p><p class="verdict" id="dist-kind"></p><p class="say" id="dist-say"></p><div id="c-pyramid" class="chart"></div><ul class="types" id="dist-types"></ul></div>
+      <div class="glass card"><p class="small">Nach Einheiten, locker zu hart</p><p class="verdict" id="dist-ratio"></p><p class="say" id="dist-ratio-say"></p><div id="dist-bar"></div><div id="c-cal" class="chart"></div></div>
+      <figure class="glass card"><figcaption><b>Trainingsfokus je Woche</b><span id="s-focus"></span></figcaption><div id="focus" class="scene focus" role="img" aria-label="Trainingsfokus je Woche als 3D-Blöcke"></div></figure>
+    </div></section>
+
+  <section id="einheiten"><h2>Als Nächstes</h2><div class="next" id="next"></div><aside class="glass card block" id="block" aria-label="Aktueller Trainingsblock"></aside>
+    <h2>Zuletzt</h2><div class="last" id="last"></div>
+    <h2>Verpflegung</h2><div class="glass card fuels" id="fuels"></div></section>
+
+  <section id="weg"><div class="head-row"><h2>Weg nach Köln</h2><a class="more" href="#plan">Alle Einheiten ansehen</a></div><div class="glass card"><div class="road" id="road" role="group" aria-label="Trainingsblöcke"></div><div id="road-info" class="road-info" aria-live="polite"></div></div></section>
+
+  <section id="leistung"><h2>Wo du stehst</h2>
+    <div class="cols">
+      <figure class="glass card wide"><figcaption><b id="t-ftp">FTP</b><span id="s-ftp"></span></figcaption><div id="c-ftp" class="chart"></div></figure>
+      <figure class="glass card"><figcaption><b id="t-curve">Leistungskurve</b><span id="s-curve"></span></figcaption><div id="c-curve" class="chart"></div></figure>
+      <figure class="glass card"><figcaption><b>Balance</b><span>Letzte 4 Wochen, Außenring = Ziel</span></figcaption><div id="c-balance" class="chart"></div></figure>
+      <figure class="glass card"><figcaption><b>Gewicht</b><span id="s-kg"></span></figcaption><div id="c-kg" class="chart"></div></figure>
+      <figure class="glass card"><figcaption><b>VO2max</b><span id="s-vo2"></span></figcaption><div id="c-vo2" class="chart"></div></figure>
+    </div>
+  </section>
+
+  <section id="kraft"><div class="head-row"><h2>Kraft</h2><a class="more" href="#gym">Einheiten planen</a>
+      <div class="seg glass" role="group" aria-label="Zeitraum der Muskelsätze"><button data-mus="d7" aria-pressed="true">7 Tage</button><button data-mus="w4" aria-pressed="false">Ø 4 Wochen</button><button data-mus="next" aria-pressed="false">Nächstes Gym</button></div></div>
+    <div class="power">
+      <div class="glass card"><p id="body-lead"></p><div id="muscles" class="bars"></div><p class="fine">Sätze je Muskel, Mithelfer zählen halb.</p></div>
+      <div class="lifts" id="lifts"></div>
+    </div>
+  </section>
+
+  <section id="verlauf">
+    <div class="head-row"><h2>Erholung und Belastung</h2>
+      <div class="slicer" id="hist-pick"></div></div>
+    <div class="cols">
+      <figure class="glass card"><figcaption><b>Ruhepuls</b><span id="s-rhr"></span></figcaption><div id="c-rhr" class="chart"></div></figure>
+      <figure class="glass card"><figcaption><b>HRV</b><span id="s-hrv"></span></figcaption><div id="c-hrv" class="chart"></div></figure>
+      <figure class="glass card"><figcaption><b>Schlaf</b><span id="s-sleep"></span></figcaption><div id="c-sleep" class="chart"></div></figure>
+      <figure class="glass card"><figcaption><b>Readiness der Uhr</b><span id="s-ready"></span></figcaption><div id="c-ready" class="chart"></div></figure>
+      <figure class="glass card wide"><figcaption><b>Fitness und Ermüdung</b><span id="s-load"></span></figcaption><div id="c-load" class="chart"></div></figure>
+      <figure class="glass card"><figcaption><b>Last pro Woche</b><span id="s-weeks"></span></figcaption><div id="c-weeks" class="chart"></div></figure>
+      <figure class="glass card"><figcaption><b>Radstunden nach Intensität</b><span id="s-zones"></span></figcaption><div id="c-zones" class="chart"></div></figure>
+      <figure class="glass card wide"><figcaption><b id="t-hr">Puls bei gleicher Leistung</b><span id="s-hr"></span></figcaption><div id="c-hr" class="chart"></div></figure>
+    </div>
+  </section>
+
+  <footer><p id="stand"></p>
+    <p>Körper gerendert in Blender. Anatomie: <a href="https://www.z-anatomy.com">Z-Anatomy</a> nach BodyParts3D © DBCLS, über Svitylo 3D Anatomy, Gehirn nach „Brain for Blender“ (A. M. Winkler), bearbeitet, Bilder unter <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>.</p></footer>
+</main>
+<main class="plan" id="plan-view" hidden>
+  <h1>Plan bis Rund um Köln</h1>
+  <div class="season" id="season"></div>
+</main>
+<main class="plan" id="gym-view" hidden>
+  <h1>Kraft</h1>
+  <div id="strength"></div>
+</main>
+<div id="tip" class="glass" hidden></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
