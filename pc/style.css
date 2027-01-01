@@ -1,0 +1,153 @@
+/* Hybrid Coach Dashboard · helles Silber mit blauen Akzenten, durchscheinendes Glas.
+   Blau (--a) ist immer Fabian, Navy (--b) Vergleich oder Ziel. Trainingsarten: Grundlage grau (--base), Tempo hellblau (--tempo), Schwelle blau (--thr), darüber Coral (--over), Kraft dunkelblau (--gym). Unschärfe nur dort, wo etwas dahinter durchzieht. */
+:root {
+  color-scheme: light;
+  --bg: #E4E9EE; --paper: #F5F8FA;
+  --ink: #0F1A2B; --ink-2: #4C5A6D; --line: rgb(18 38 66 / .12);
+  --a: #1660E8; --b: #002941; --a-soft: #8DBBF7;
+  --gym: #002941; --base: #A3B1C0; --z0: #C9D2DB; --tempo: #3F95F7; --thr: #1250CC; --over: #FD6E6E; --on-over: #002941;
+  --good: #1660E8; --warn: #9A5200; --bad: #B3261E;
+  --fill: rgb(255 255 255 / .78); --fill-2: rgb(255 255 255 / .36); --edge: rgb(255 255 255 / .95); --shine: rgb(255 255 255 / 1);
+  --pad: 40px; --num: Rajdhani, "Arial Narrow", system-ui, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+html { scroll-behavior: smooth; scroll-padding-top: 116px; background: var(--bg) }
+body { margin: 0; color: var(--ink); font: 14px/1.4286 Inter, system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(60vw 70vh at 50% 18%, #FFFFFF 0, transparent 100%), radial-gradient(46vw 60vh at 0% 100%, #C5D6EC 0, transparent 100%), radial-gradient(44vw 50vh at 100% 78%, #D3DEEA 0, transparent 100%), linear-gradient(118deg, #EEF2F5, #DCE3EA 46%, #EDF1F4 62%, #D6DEE6) }
+h1, h2, h3, p, dl, dd, figure, ul { margin: 0; padding: 0 } ul { list-style: none }
+h1, h2, h3 { font-family: var(--num); font-weight: 600; letter-spacing: -.005em; line-height: 1.04; text-wrap: balance }
+h1 { font-size: 40px } h2 { font-size: 32px } h3 { font-size: 24px; line-height: 1.1667 }
+b, strong { font-weight: 620 } a { color: inherit }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; text-align: left }
+:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; border-radius: 6px }
+
+.glass { background: linear-gradient(140deg, var(--fill), var(--fill-2)); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--shine), 0 0 0 .5px rgb(30 58 98 / .16), 0 22px 44px -26px rgb(28 56 98 / .45) }
+.card { border-radius: 4px 24px 4px 24px; corner-shape: bevel; padding: 24px }
+.bar.glass, .hero .glass, #tip.glass { -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%) }
+
+/* ---- Leiste ---- */
+.bar { position: fixed; z-index: 10; top: 14px; left: 50%; transform: translateX(-50%); padding: 4px; border-radius: 4px 12px 4px 12px; corner-shape: bevel; font-size: 14px; line-height: 20px; white-space: nowrap }
+.tabs { display: flex; align-items: center; justify-content: space-between; padding-left: 16px }
+.bar b .slim { display: none } .bar b { margin-right: 24px; font: 600 20px/1 var(--num) }  .bar b a { padding: 0; color: inherit; font: inherit } .bar a { padding: 8px 12px; text-decoration: none; color: var(--ink-2); font-weight: 520 } .bar a:hover { color: var(--ink) }
+
+/* ---- Zwei Ansichten: Daten und Plan bis Köln ---- */
+/* Oben die zwei Haupt-Tabs, darunter kleiner die Abschnitte, die es nur in „Daten“ gibt */
+.views { display: inline-flex; gap: 4px; padding: 4px; background: rgb(30 58 98 / .09); border-radius: 4px 12px 4px 12px; corner-shape: bevel } .bar .views a { display: flex; align-items: center; gap: 8px; padding: 8px 20px; border-radius: 2px 8px 2px 8px; corner-shape: bevel; font-size: 16px; line-height: 24px; font-weight: 620; color: var(--ink) } .bar .views a[aria-current] { background: var(--a); color: #fff } .views svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+.anchors { display: flex; justify-content: center; margin-top: 4px } .bar .anchors a { padding: 4px 12px; font-size: 12px; line-height: 16px; font-weight: 480 } .bar .anchors a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--a) } .plan-on .anchors { display: none }
+.plan-on main.data { position: absolute; left: 0; right: 0; height: 0; overflow: hidden; visibility: hidden } main.plan { padding: 96px var(--pad) 64px } main.plan h1 { margin-bottom: 16px }
+a.more { text-decoration: none } a.more:hover { text-decoration: underline; text-underline-offset: 4px } #kraft .head-row .more { margin-right: auto } .more { font-size: 14px; line-height: 20px; font-weight: 580; color: var(--a) }
+
+/* ---- Kopf ---- */
+main { max-width: 1880px; margin: 0 auto }
+.brief { position: relative; z-index: 3; margin: 112px var(--pad) 0; padding: 12px 24px; border-radius: 4px 16px 4px 16px; corner-shape: bevel } .brief p { margin: 0; color: var(--ink-2) }
+.brief dl { display: flex; justify-content: space-between; gap: 8px 32px } .brief dl > div + div { border-left: 1px solid var(--line); padding-left: 24px } .brief dt { font-size: 12px; line-height: 16px; color: var(--ink-2) } .brief dd b { display: block; font: 600 20px/1.2 var(--num); white-space: nowrap } .brief dd span { display: block; font-size: 12px; color: var(--ink-2); line-height: 16px} .brief .hot b { color: var(--a) } .brief .key { position: relative } .brief .key::before { content: ""; position: absolute; left: 12px; top: 2px; bottom: 2px; width: 4px; background: var(--thr) } .brief .key.over::before { background: var(--over) }
+.hero { position: relative; overflow-x: clip; min-height: clamp(720px, calc(100vh - 148px), 980px); padding: 16px var(--pad) 20px; display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr) minmax(400px, 31vw); gap: 0 24px; align-items: stretch }
+.hero > .now { align-self: center; position: relative; z-index: 2 }
+.slots { display: grid; gap: 8px }
+.slot { padding: 12px 16px; border-radius: 4px 16px 4px 16px; corner-shape: bevel; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: baseline }
+.slot .n { font-weight: 600; font-size: 14px; line-height: 20px; display: flex; align-items: center; gap: 12px } .slot .v { font: 600 32px/1 var(--num); text-align: right; white-space: nowrap } .slot small { font: 500 12px/1 Inter, sans-serif; color: var(--ink-2); margin-left: 8px }
+.slot .s { grid-column: 1 / -1; font-size: 12px; line-height: 16px; color: var(--ink-2); margin-top: 4px } .slot { width: 100%; transition: border-color .2s } .slot:hover { border-color: var(--a-soft) } .slot[aria-pressed=true] { border-color: var(--a) }
+.cells { grid-column: 1 / -1; height: 6px; margin-top: 8px; background: linear-gradient(90deg, var(--a) calc(var(--p) * 100%), var(--line) 0); -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(5% - 3px), transparent 0 5%); mask: repeating-linear-gradient(90deg, #000 0 calc(5% - 3px), transparent 0 5%) }
+.stage { position: relative; min-height: 560px } #cyber { position: absolute; inset: -18px -90px 40px } .scene canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab } .scene canvas:active { cursor: grabbing } #cyber.near canvas { -webkit-mask: linear-gradient(transparent, #000 9%, #000 78%, transparent 97%), linear-gradient(90deg, transparent 8%, #000 20%, #000 80%, transparent 91%); mask: linear-gradient(transparent, #000 9%, #000 78%, transparent 97%), linear-gradient(90deg, transparent 8%, #000 20%, #000 80%, transparent 91%); -webkit-mask-composite: source-in; mask-composite: intersect } #cyber img { width: 100%; height: 100%; object-fit: contain }
+.sun { position: absolute; left: 50%; top: 45%; width: min(calc(100% - 40px), 62vh); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 50% 30%, #FFFFFF, #E3EAF1 58%, #C3D0DE); box-shadow: inset 0 0 0 1px #fff, inset 0 -30px 60px -30px rgb(22 96 232 / .28), 0 0 0 1px rgb(30 58 98 / .10), 0 0 0 16px rgb(255 255 255 / .34), 0 0 0 17px rgb(22 96 232 / .20), 0 40px 80px -40px rgb(28 56 98 / .45) }
+#wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1 } #wires path { fill: none; stroke: var(--a); stroke-width: 1; opacity: .75 } #wires { overflow: hidden } #wires circle { fill: var(--a) } #wires .o { fill: none; stroke: var(--a); stroke-width: 1 }
+.pick { position: absolute; z-index: 2; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; gap: 12px }
+.seg { display: inline-flex; padding: 4px; border-radius: 4px 12px 4px 12px; corner-shape: bevel } .seg button, .turn { padding: 8px 16px; font-size: 14px; line-height: 20px; font-weight: 560; color: var(--ink-2); white-space: nowrap; transition: background .2s, color .2s } .seg button { border-radius: 2px 8px 2px 8px; corner-shape: bevel } .turn { border-radius: 4px 12px 4px 12px; corner-shape: bevel } .seg button:hover, .turn:hover { color: var(--ink) }
+.seg button[aria-pressed=true] { background: var(--a); color: #fff }
+.side { align-self: center; position: relative; z-index: 2; display: grid; gap: 12px } .side .card { padding: 16px 20px } .side figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px } .side figcaption b { font: 600 24px/1.1667 var(--num); white-space: nowrap } .side figcaption span { font-size: 12px; line-height: 16px; min-height: 0; text-align: right } .side .chart { margin-top: 2px }
+.side h3 { margin: 0 0 1px; font: 600 24px/1.1667 var(--num) } .side .wk { padding-bottom: 12px }
+.norm.card { padding-bottom: 12px } .side .norm .chart { margin-top: 8px }
+.ranks { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 8px } .ranks li { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: center; font-size: 12px; line-height: 16px; color: var(--ink-2) } .ranks li + li { border-left: 1px solid var(--line); padding-left: 16px } .ranks b { grid-row: 1 / 3; grid-column: 1; font: 600 32px/1 var(--num); color: var(--a) } .ranks b small { font-size: 16px; line-height: 24px; margin-left: 1px } .ranks span { grid-column: 2; color: var(--ink); font-weight: 560; line-height: 1.2; white-space: nowrap } .ranks em { grid-column: 2; font-style: normal; line-height: 1.2; white-space: nowrap } .focus { position: relative; height: 330px } .focus canvas { position: absolute; inset: 0 }
+.lab3 { position: absolute; inset: 0; pointer-events: none; font-size: 12px; line-height: 16px; color: var(--ink-2) } .lab3 span { position: absolute; left: 0; top: 0; white-space: nowrap } .lab3 .wk { transform-origin: 0 0; font-size: 12px; line-height: 14px } .lab3 .wk i { font-style: normal } .lab3.tight .wk { font-size: 12px; line-height: 12px } .lab3 .wk b { color: var(--ink); font-weight: 600 } .lab3 .wk.now b { color: var(--a) } .lab3 .row { color: var(--ink); font-weight: 540 } .lab3 .row, .lab3 .wk { pointer-events: auto; cursor: default } .lab3 .row::after { content: ""; position: absolute; inset: -4px -8px } .lab3 .row.on, .lab3 .wk.on, .lab3 .wk.on b { color: var(--a) } .lab3 .row i { display: inline-block; width: 9px; height: 9px; margin-right: 8px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } .focus.flat { height: auto; font-size: 12px } .focus td, .focus th { padding: 4px 12px 4px 0; text-align: left; font-weight: 500 }
+
+/* ---- Muskel-Beschriftung am Körper ---- */
+.calls { position: absolute; inset: 0; pointer-events: none; z-index: 2 } .calls svg { position: absolute; inset: 0; width: 100%; height: 100% } .calls path { fill: none; stroke: var(--a); stroke-width: 1; opacity: .6 } .calls circle { fill: var(--a) }
+.call { position: absolute; left: 0; top: 0; font-size: 12px; line-height: 16px; color: var(--ink-2); white-space: nowrap; transition: opacity .25s } .call b { display: block; font: 600 24px/1 var(--num); color: var(--ink) } .call.left { text-align: right } .call.none, .call.none b { color: var(--ink-2) } .call.flash b { animation: flash .9s } @keyframes flash { 0% { color: var(--a); transform: translateY(-5px) } 100% { transform: none } }
+#cyber.near ~ .calls { opacity: 0 }
+.pick { flex-direction: column; align-items: center } .pick > div { display: flex; gap: 12px } .pick p { font-size: 12px; line-height: 16px; color: var(--ink-2); white-space: nowrap }
+
+/* ---- Verteilung ---- */
+.spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1.12fr); gap: 16px } .spread .card { display: flex; flex-direction: column } .spread .chart { margin-top: 16px } .spread .focus { flex: 1; min-height: 330px }
+.verdict { font: 600 48px/1 var(--num); margin-top: 8px } .verdict small { font: 500 14px/20px Inter, sans-serif; color: var(--ink-2); margin-left: 12px } .spread .say { font-size: 14px; line-height: 20px; color: var(--ink-2); margin-top: 8px }
+.types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: auto; padding-top: 16px } .types li { text-align: center; font-size: 12px; line-height: 16px; color: var(--ink-2); padding: 8px 4px; border-top: 2px solid var(--line) } .types li.on { color: var(--ink); font-weight: 620; border-color: var(--a) } .types svg { margin: 0 auto 8px }
+.ratio { position: relative; height: 24px; margin-top: 16px; display: flex; gap: 2px } .ratio i { display: flex; align-items: center; padding: 0 8px; font: 620 12px/16px Inter, sans-serif; color: #fff; background: var(--thr); white-space: nowrap; overflow: hidden } .ratio i:not(:first-child) { container-type: inline-size; min-width: 24px } .ratio i span { margin-right: 4px } .ratio i.vo2 { background: var(--over); color: var(--on-over) } @container (max-width: 62px) { .ratio i span { display: none } } .ratio i:first-child { background: var(--base); color: var(--ink) } .ratio u { position: absolute; left: 80%; top: -6px; bottom: -6px; width: 2px; background: linear-gradient(var(--ink) 6px, transparent 6px calc(100% - 6px), var(--ink) calc(100% - 6px)) } .ratio-note { display: flex; justify-content: flex-end; font-size: 14px; line-height: 20px; color: var(--ink-2); margin: 8px 0 0; padding-right: calc(20% - 4.4em) }
+
+/* ---- Zeitraum: Wochen oder Block ---- */
+.slicer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px } .slicer .or { font-size: 12px; line-height: 16px; color: var(--ink-2); margin-left: 8px } .slicer .seg { flex-wrap: wrap }
+
+/* ---- Stufen einer Einheit ---- */
+.lv { margin-top: 16px } .lv-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px; background: rgb(255 255 255 / .5); box-shadow: inset 0 0 0 1px rgb(30 58 98 / .14), inset 0 2px 6px rgb(28 56 98 / .10); border-radius: 4px 12px 4px 12px; corner-shape: bevel }
+.lv-row button { height: 40px; text-align: center; font: 600 20px/1 var(--num); color: var(--ink-2); border-radius: 2px 8px 2px 8px; corner-shape: bevel; transition: background .2s, color .2s } .lv-row button:hover:not(:disabled, [aria-checked=true]) { color: var(--ink); background: rgb(255 255 255 / .8) } .lv-row button[aria-checked=true] { background: linear-gradient(160deg, #3F86F5, var(--a) 60%); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 6px 14px -8px var(--a) } .lv-row button:disabled { opacity: .35; cursor: default } .lv-row button.cur:not([aria-checked=true]) { box-shadow: inset 0 -2px 0 var(--a) }
+.lv-say { font-size: 14px; line-height: 20px; color: var(--ink-2); margin-top: 8px } .lv-say b { color: var(--ink) } .lv-warn { font-size: 14px; line-height: 20px; color: var(--warn); margin-top: 4px } .lv-note { font-size: 14px; line-height: 20px; color: var(--ink-2); margin-top: 8px }
+.lv-go { margin-top: 12px; padding: 8px 16px; background: var(--a); color: #fff; font-weight: 600; font-size: 14px; line-height: 20px; border-radius: 4px 12px 4px 12px; corner-shape: bevel } .lv-go:hover { background: #0F4FC9 } .lv-go:disabled { opacity: .6; cursor: progress }
+.lv-rec { font-size: 14px; line-height: 20px; margin-top: 8px } .lv-rec b { color: var(--a) } .lv-row button.rec { box-shadow: inset 0 0 0 1.5px var(--a-soft) }
+.checkin { margin-top: 8px; padding: 12px 12px 12px 16px; border-radius: 4px 16px 4px 16px; corner-shape: bevel; font-size: 14px } .checkin:has(> p:first-child) { display: flex; align-items: center; justify-content: space-between; gap: 12px } .checkin p { line-height: 1.35 } .checkin .lv-go { margin: 0; flex: none } .checkin:has(> p:first-child) .lv-x { padding: 8px; flex: none } .ci + .ci { margin-top: 8px } .ci > span { font-size: 12px; line-height: 16px; color: var(--ink-2) } .ci .lv-row { grid-template-columns: repeat(4, 1fr); margin-top: 4px } .ci .lv-row button { height: 34px; font: 560 12px/16px Inter, sans-serif } .ci-end { display: flex; align-items: center; gap: 16px; margin-top: 12px } .lv-x { font-size: 14px; line-height: 20px; color: var(--ink-2) }
+.lv-head { display: flex; justify-content: space-between; gap: 12px; min-height: 58px } .lv-body { margin-top: 16px }
+.locked .bar { display: none } .login { max-width: 420px; margin: 16vh auto; display: grid; gap: 12px } .login h1 { font-size: 40px } .login .lv-go { text-align: center; font-size: 14px; line-height: 20px; padding: 12px } .login input { font: inherit; padding: 12px; border: 1px solid rgb(30 58 98 / .3); background: #fff; border-radius: 2px 8px 2px 8px } .login label { font-weight: 600; font-size: 14px }
+
+/* ---- Block ---- */
+.block { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; margin-top: 16px } .block h2 { font-size: 24px; margin: 4px 0 8px } .block > div > h3:first-child { margin-top: 0 }
+.small, .when { font-size: 12px; line-height: 16px; color: var(--ink-2) } .block .goal { font-size: 14px; line-height: 20px; color: var(--ink-2) }
+.block h3 { font-size: 20px; margin: 20px 0 8px }
+.pips { display: flex; gap: 4px; margin-top: 16px } .pips i { flex: 1; height: 8px; background: var(--line) } .pips i.done { background: var(--a-soft) } .pips i.now { background: var(--a) } .pips i.easy { align-self: end; height: 4px } .pips + .small { margin-top: 8px }
+.keys li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 14px; line-height: 20px; border-top: 1px solid var(--line) } .keys li:first-child { border: 0 } .keys b { font-weight: 560 } .keys b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--thr) } .keys .over b::before { background: var(--over) } .keys time { color: var(--ink-2); white-space: nowrap }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px } .days li { text-align: center; font-size: 12px; line-height: 16px; color: var(--ink-2) }
+.days .cell { height: 40px; display: flex; flex-direction: column; gap: 4px; margin-top: 4px } .days .cell i { --k: var(--base); flex: 1; border: 1.5px solid var(--k) } .days .cell i.key { --k: var(--thr) } .days .cell i.over { --k: var(--over) } .days .cell i.gym { --k: var(--gym) } .days .cell i.done { background: var(--k) } .days .cell i.miss { border-color: var(--line); background: var(--line) }
+.days li.today { color: var(--ink); font-weight: 650 } .days li.today::after { content: ""; display: block; width: 14px; height: 2px; background: var(--ink); margin: 8px auto 0 }
+.weekline { display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: var(--ink-2); margin-top: 8px } .weekline b { color: var(--ink) }
+
+/* ---- Einheiten ---- */
+section { padding: 64px var(--pad) 0 } section > h2 { margin-bottom: 16px } section > * + h2 { margin-top: 40px }
+.next, .last { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+article h3 { margin-top: 2px } article h3 small { display: block; font-family: Inter, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: var(--ink-2); margin-top: 4px }
+.big { display: flex; gap: 16px; text-align: right; flex: none } .big div { font: 600 32px/1 var(--num) } .big small { display: block; font: 500 12px/16px Inter, sans-serif; color: var(--ink-2); margin-top: 4px }
+.sets { font-size: 14px } .sets li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); break-inside: avoid } .sets b { white-space: nowrap; flex: none } .sets li > :first-child { min-width: 0 }
+details { font-size: 14px; line-height: 20px; color: var(--ink-2); margin-top: 16px } summary { cursor: pointer; font-weight: 560; color: var(--ink-2); list-style: none; display: inline-flex; align-items: center; gap: 8px } summary::-webkit-details-marker { display: none } summary::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.7px 1.7px 0; transform: rotate(45deg) translate(-1px, -1px); transition: transform .2s } details[open] summary::after { transform: rotate(225deg) translate(-2px, -2px) } summary:hover { color: var(--ink) }
+details p { margin-top: 8px; line-height: 1.55 } details strong { color: var(--ink) }
+.last article { display: flex; flex-direction: column } .top { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.result { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 620 } .result svg { width: 17px; height: 17px; flex: none }
+.good { color: var(--good) } .warn { color: var(--warn) } .bad { color: var(--bad) } .info { color: var(--ink-2) }
+.last .say { margin-top: 12px; font-weight: 540 } .mini { margin-top: 16px }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin-top: 12px } .facts dt { color: var(--ink-2) } .facts dd { color: var(--ink); text-align: right; font-weight: 540 }
+.last .fill { display: grid; gap: 0; margin-top: 12px; font-size: 14px } .last .fill li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line) } .last .fill li:last-child { border: 0 }
+
+/* ---- Plan ---- */
+.road { display: flex; gap: 8px } .road button { flex: var(--w) 1 0; padding-top: 0; font-size: 14px; line-height: 20px; font-weight: 580; color: var(--ink-2); overflow: hidden }
+.road i { display: block; height: 16px; background: var(--line); margin-bottom: 12px; overflow: hidden } .road i::before { content: ""; display: block; height: 100%; width: var(--p); background: var(--a); border-radius: 0 } .road button[aria-pressed=true] i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink) } .road button { padding: 4px 4px 0 } .road button[aria-pressed=true], .road button:hover { color: var(--ink) }
+.road span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .road small { display: block; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap }
+.road-info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px 40px; margin-top: 24px; padding: 20px 4px 0; border-top: 1px solid var(--line) } .road-info p { color: var(--ink-2); margin-top: 4px } .tags { display: flex; flex-wrap: wrap; gap: 8px; align-content: center } .tags li { padding: 8px 16px; border-radius: 2px 8px 2px 8px; corner-shape: bevel; background: var(--line); font-size: 14px; line-height: 20px; font-weight: 540 }
+
+/* ---- Diagramme ---- */
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px } .wide { grid-column: 1 / -1 }
+figcaption b { display: block; font: 600 24px/1.1667 var(--num) } figcaption span { display: block; font-size: 14px; line-height: 20px; color: var(--ink-2); min-height: 1.5em }
+.chart { margin-top: 12px; position: relative } svg { display: block; overflow: visible } svg text { font: 500 12px/16px Inter, sans-serif; fill: var(--ink-2); font-variant-numeric: tabular-nums } svg text.strong { fill: var(--ink); font-weight: 620 }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; line-height: 20px; color: var(--ink-2); margin-top: 12px } .legend i { display: inline-block; width: 11px; height: 11px; margin-right: 8px; vertical-align: -1px } .legend i.l { height: 3px; width: 16px; vertical-align: 3px } .legend i.o { border-radius: 50% }
+#tip { position: fixed; z-index: 20; left: 0; top: 0; pointer-events: none; background: rgb(255 255 255 / .90); font-size: 14px; line-height: 20px; padding: 8px 12px; border-radius: 4px 12px 4px 12px; max-width: 280px } #tip b { display: block } #tip table { border-collapse: collapse; margin: 4px 0 1px; width: 100% } #tip th { font-weight: 450; text-align: left; color: var(--ink-2); padding: 1px 16px 1px 0; white-space: nowrap } #tip td { text-align: right; font-weight: 560; white-space: nowrap; font-variant-numeric: tabular-nums } #tip td + td { padding-left: 16px; font-weight: 450; color: var(--ink-2) } #tip .h td { font-weight: 450; color: var(--ink-2); font-size: 12px } #tip th i { display: inline-block; width: 9px; height: 9px; margin-right: 8px } #tip .mini { display: flex; align-items: flex-end; gap: 4px; height: 34px; margin: 8px 0 } #tip .mini i { flex: 1 }
+
+/* ---- Kraft ---- */
+.head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-bottom: 16px }
+.power { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px }
+.bars { margin-top: 16px } .bars button { display: grid; grid-template-columns: 8em minmax(0, 1fr) 2.4em; align-items: center; gap: 12px; width: 100%; padding: 8px 0; font-size: 14px } .bars span.t { height: 8px; background: var(--line) } .bars span.t i { display: block; height: 100%; background: var(--a); transition: width .4s } .bars em { font-style: normal; font-weight: 620; text-align: right } .bars button.on span:first-child { font-weight: 650 }
+.fine { font-size: 14px; line-height: 20px; color: var(--ink-2); margin-top: 12px }
+.lifts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px } .lifts .pair, .lifts > :last-child:nth-child(4) { grid-column: 1 / -1 } .lifts .lt { font: 600 20px/1.2 var(--num) } .lifts dl { display: flex; gap: 40px; margin-top: 8px } .lifts dd { display: flex; align-items: center; gap: 12px } .lifts dd small { line-height: 1.4 !important } .lifts dt { font-size: 14px; line-height: 20px; font-weight: 580 } .lifts dt i { display: inline-block; width: 14px; height: 3px; margin-right: 8px; vertical-align: 4px } .lifts dd { font: 600 32px/1.125 var(--num) } .lifts dd small { font: 500 12px/1 Inter, sans-serif; color: var(--ink-2) }
+footer { padding: 56px var(--pad) 40px; font-size: 14px; line-height: 20px; color: var(--ink-2) } footer p { max-width: 90ch } footer p + p { margin-top: 8px }
+
+@media (max-width: 1500px) { .lv-head { flex-direction: column; justify-content: space-between; gap: 12px; min-height: 100px } .next .big { text-align: left } .brief dl { gap: 8px 16px } .brief dl > div + div { padding-left: 16px } .brief dd b { font-size: 20px } }
+@media (max-width: 1240px) { .spread { grid-template-columns: repeat(2, minmax(0, 1fr)) } .spread > :last-child { grid-column: 1 / -1 } .hero { grid-template-columns: 260px minmax(0, 1fr) 370px; gap: 0 12px } .brief dl { flex-wrap: wrap } .next { grid-template-columns: minmax(0, 1fr) } .lv-head { flex-direction: row } }
+@media (min-width: 1081px) and (max-height: 900px) { .hero { min-height: max(660px, calc(100vh - 178px)); padding-top: 12px } .bar { top: 8px } .brief { margin-top: 104px; padding-block: 8px 8px } .slots { gap: 8px } .slot { padding: 8px 16px } .slot .v { font-size: 24px } .slot .s { margin-top: 0; font-size: 12px } .cells { margin-top: 4px; height: 5px } .side { gap: 8px; --wk-h: 40px } .side .card { padding: 8px 16px } .side .norm .chart { margin-top: 0 } .stage { min-height: 500px } }
+@media (max-width: 1080px) { :root { --pad: 24px } section { padding-top: 48px }
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 24px } .hero > .now { display: contents } .brief dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px } .brief dl > div + div { border: 0; padding: 0 } .brief dd b { white-space: normal } .stage { order: 2; height: min(150vw, 900px); min-height: 0 } #cyber { inset: 0 -16px 50px } .slots { order: 3; margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)) } .side { order: 4; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 760px) { :root { --pad: 16px } section { padding-top: 40px }
+  .bar { left: 10px; right: 10px; transform: none } .tabs { padding-left: 4px } .bar .views a { padding: 8px 12px; font-size: 14px; line-height: 20px; gap: 8px } .bar b .wide { display: none } .anchors { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #000 86%, transparent); mask: linear-gradient(90deg, #000 86%, transparent) } .bar .anchors a { flex: none; padding: 8px 12px } .bar b { flex: none } .bar b { margin: 0; font-size: 12px; line-height: 16px; white-space: nowrap } .bar b .slim { display: inline; color: var(--a) } .bar b a { padding: 8px }
+  .slots, .spread, .side, .next, .block, .last, .cols, .power, .road-info, .lifts { grid-template-columns: minmax(0, 1fr) } .card { padding: 16px } .seg button, .turn { padding: 8px 12px; font-size: 12px }
+  .ranks li { display: block } .ranks li + li { padding-left: 12px } .ranks b, .ranks span, .ranks em { display: block } .lv-head { flex-direction: column; min-height: 0; gap: 8px } .big { text-align: left } .lv-row button { height: 46px } .road { flex-direction: column } .road button { flex: none; display: grid; grid-template-columns: 1fr auto; padding: 8px 4px } .road i { grid-column: 1 / -1; margin-bottom: 4px; height: 8px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: var(--paper) } }
+/* Mittel, Median und normaler Bereich in den Verläufen */
+svg line.mean { stroke: var(--ink-2); stroke-width: 1 } svg line.median { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 1 4; stroke-linecap: round } svg text.stat { font-size: 12px }
+.legend i.zone { opacity: .22 } .legend i.mean, .legend i.median { width: 16px; height: 0; border-top: 1px solid var(--ink-2); vertical-align: 4px } .legend i.median { border-top: 2px dotted var(--ink-2) } .legend i.goal { width: 16px; height: 0; border-top: 2px dashed var(--ink-2); vertical-align: 4px }
+.focus.flat { overflow-x: auto }
